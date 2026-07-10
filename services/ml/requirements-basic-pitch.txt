@@ -1,0 +1,5 @@
+# CPU-only Basic Pitch worker dependencies for Python 3.10.
+# basic-pitch 0.4.0 resolves to the bundled TFLite model/runtime; no TensorFlow, ONNX Runtime, or CUDA packages are installed.
+basic-pitch==0.4.0
+setuptools==80.10.2
+numpy<2

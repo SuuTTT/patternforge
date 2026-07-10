@@ -1,0 +1,10 @@
+{
+  "name": "@patternforge/agent-tools",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "patternforge-bridge": "./bin/patternforge-bridge.mjs",
+    "patternforge-mcp": "./bin/patternforge-mcp.mjs"
+  },
+  "exports": "./src/index.ts"
+}

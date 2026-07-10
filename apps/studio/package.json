@@ -1,0 +1,10 @@
+{
+  "name": "studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config vite.config.ts --host 127.0.0.1 --port 18090",
+    "build": "vite build --config vite.config.ts"
+  }
+}
