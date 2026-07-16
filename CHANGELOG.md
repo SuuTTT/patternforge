@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses semantic versioning.
 
+## [Unreleased]
+
+### Added
+- Requirements and architecture for PatternForge Arena, a deterministic music challenge and competition platform.
+- ComposeQuest progressive composition campaign modeled around concept discovery, gradual primitive unlocks, and delayed optimization scoring.
+- Shared typed-action environment for human, tool-using LLM, imitation, and RL agents with exact replay and separate standings.
+
 ## [0.1.0] - 2026-07-10
 
 ### Added

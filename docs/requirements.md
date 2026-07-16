@@ -1,25 +1,27 @@
 # Requirements Specification — Personal AI Music Studio (working name: "PatternForge")
 
-**Version:** 0.2
-**Date:** 2026-07-07
-**Changes from 0.1:** added FR-4 Editability & Control layer for AI-generated music; expanded coaching into FR-5 Education & Critique; multi-backend pattern engines (Strudel + Glicol, pluggable); transcription phased (single-track first, multi-instrument later); M3 benchmarks LLM-codegen *and* symbolic-model generation; real-time audio-in analysis deferred to v2.
+**Version:** 0.3
+**Date:** 2026-07-16
+**Changes from 0.2:** added FR-7 PatternForge Arena for progressive music-composition levels and competitions; added FR-8 a shared human/LLM/RL agent environment with deterministic replay, hidden tests, trajectory logging, and separate human/agent leaderboards.
 
 ---
 
 ## 1. Vision & Scope
 
-A personal, code-first music workstation for a musician-programmer (piano, trumpet, flute) that unifies four loops:
+A personal, code-first music workstation for a musician-programmer (piano, trumpet, flute) that unifies five loops:
 
 1. **Compose & perform** — write music as live-codeable patterns (Strudel, Glicol, extensible to more languages), hear changes instantly.
 2. **Ingest & understand** — take any audio, separate it into stems, transcribe into symbolic form (MIDI / MusicXML / pattern code).
 3. **AI co-arranger with full user control** — an agent that generates chords, melodies, basslines, arrangements *in the symbolic domain*, where every generated element is inspectable, parameterized, and editable at multiple granularities.
 4. **Teacher & critic** — the agent teaches music theory (harmony, chords, voice leading, arrangement techniques) in context, and reviews the user's own compositions with actionable feedback.
+5. **Challenge & improve** — humans and agents solve the same progressively unlocked composition tasks, receive deterministic feedback, and enter auditable contests.
 
 **Design principles:**
 - **P1 — Nothing opaque:** every AI output lands as human-readable, editable artifacts (pattern code, MIDI, notation). No audio-only generations.
 - **P2 — Control over convenience:** prefer exposing musical parameters and structure to one-shot "magic" generation.
 - **P3 — Engine-agnostic core:** the musical model (notes, chords, sections, layers) is independent of any pattern language; Strudel/Glicol are render targets.
 - **P4 — Learning is a first-class output:** the system should make the user a better composer, not just produce music.
+- **P5 — One environment, fair comparison:** human UI actions, agent tool calls, and future RL policies compile to the same typed score actions and are judged by the same level contract.
 
 **Out of scope (v1):** vocal synthesis, mixing/mastering, social/sharing, mobile, real-time collaborative editing, real-time audio-in analysis (v2 — see §8).
 
@@ -37,6 +39,9 @@ Single primary user, four hats: **Composer**, **Performer/learner**, **Student o
 - **S4 — Theory lesson in context:** "why does this ii–V–I work, and show me two substitutions I could use here" → agent explains with the user's actual bars, renders each substitution as a playable variant.
 - **S5 — Composition review:** user submits their own piece → agent produces a structured critique (harmony, melody contour, rhythm, arrangement, form) with concrete, playable suggested edits — each individually acceptable/rejectable.
 - **S6 — Practice coach:** isolate a transcribed part → transposed for B♭ trumpet, tempo-scaled, click track, section looping.
+- **S7 — ComposeQuest campaign:** start from an empty score → solve progressively harder rhythm, melody, harmony, form, and arrangement levels → unlock new musical primitives and optional optimization scoring.
+- **S8 — Music contest:** enter a timed problem set → submit score artifacts or typed action traces → receive deterministic verdicts and hidden-test scores → compare within separate human and agent standings.
+- **S9 — Agent training arena:** reset a level through an API → expose the same score state and constraints shown to humans → let an LLM or RL policy take bounded actions → log reward, cost, invalid actions, and a replayable trajectory.
 
 ---
 
@@ -100,6 +105,30 @@ The problem with AI music tools is take-it-or-leave-it output. Every generation 
 - FR-6.2 Experiment log: every generation records path (LLM vs symbolic model), model, prompt/brief, parameters, output, user verdict, edit distance between generated and finally-accepted version (a great research metric).
 - FR-6.3 Snippet library: named reusable progressions, grooves, voicings.
 
+### FR-7 PatternForge Arena: Levels, Judge, and Competitions
+- FR-7.1 **Unified level contract:** every level declares an initial score, learning objective, allowed actions/tools, hard constraints, visible examples, hidden test seeds, hint policy, completion predicate, score vector, action/time budget, unlocks, and rights metadata.
+- FR-7.2 **Problem families:** support exact repair tasks, constraint-satisfaction tasks, optimization tasks, and creative tasks. Exact and constraint tasks receive deterministic `Accepted`/`Wrong Answer` verdicts. Creative judging remains experimental until automatic scores are calibrated against blinded human preference.
+- FR-7.3 **ComposeQuest campaign:** levels progress from pulse and pitch through motif, rhythm, harmony, voice leading, counterpoint, form, arrangement, transcription repair, remix, and a from-scratch capstone. New instruments, transformations, and optimization views unlock gradually.
+- FR-7.4 **Learning before optimization:** beginner levels show completion feedback and targeted hints without global leaderboard pressure. Efficiency and optimization scoring unlock only after the learner demonstrates the underlying concept.
+- FR-7.5 **Deterministic MusicJudge:** replay a submitted score or typed action trace from the frozen initial state; validate schema, locks, ranges, timing, and level-specific predicates; evaluate all public and hidden cases; return a structured verdict and metric vector.
+- FR-7.6 **Contest mode:** support scheduled or asynchronous contests, registration, start/end windows, problem sets, frozen rules, submission history, standings, penalty rules, editorial release, and discussion. Human, tool-agent, and policy-agent standings are separate by default.
+- FR-7.7 **Replay and provenance:** every submission stores level version, seed set, score hash, action trace, tool/model identity when applicable, runtime, cost, verdict, and metric breakdown. A replay must reproduce the final score and verdict exactly.
+- FR-7.8 **Level authoring:** trusted authors can create versioned level packs in JSON plus legal audio/MIDI/MusicXML fixtures, run validator and solvability checks, and preview public versus hidden feedback before publishing.
+- FR-7.9 **Standings integrity:** deduplicate submissions, rate-limit attempts, freeze hidden tests, detect exact trace/score copying, preserve audit logs, and publish scoring changes as new level versions rather than silently rescoring old contests.
+- FR-7.10 **Rights-safe content:** public levels use original, public-domain, permissively licensed, or explicitly authorized material. Composition, recording, symbolic transcription, and generated-asset rights are tracked separately.
+
+### FR-8 Shared Human and Agent Environment
+- FR-8.1 **Environment API:** expose `reset(level_id, seed)`, `observe()`, `act(typed_action)`, `render()`, and `submit()` with deterministic state transitions over the canonical score model.
+- FR-8.2 **Typed action space:** begin with `add_note`, `delete_note`, `move_note`, `resize_note`, `set_velocity`, `set_chord`, `add_layer`, `set_instrument`, `apply_transform`, `request_analysis`, `audition`, and `submit`; every action has schema validation and a documented cost.
+- FR-8.3 **Observation policy:** levels control whether the player sees the full score, selected bars, waveform/spectrogram, analysis, model confidence, action history, remaining budget, public predicates, or only local feedback. Hidden targets and tests never enter observations.
+- FR-8.4 **Reward vector:** return hard-validity, task correctness, musical structure, constraint adherence, edit/action cost, latency, and optional calibrated preference components separately. Official ranking uses a frozen lexicographic or weighted rule; agents receive no undisclosed scalar reward.
+- FR-8.5 **Agent classes:** record and rank at least zero-shot LLM, tool-using LLM, imitation/offline policy, online RL policy, and unrestricted research agent classes separately, with frozen model/version, temperature, tool, context, and compute budgets.
+- FR-8.6 **Benchmark metrics:** success rate, normalized judge score, actions to acceptance, invalid-action rate, wall time, token/API cost, intervention count, generalization to held-out seeds/levels, and exact replay rate.
+- FR-8.7 **Trajectory dataset:** save redacted state/action/reward/done episodes with level/version provenance. User trajectories are private by default and require explicit opt-in before research release or model training.
+- FR-8.8 **RL compatibility:** provide a Gymnasium-like wrapper after the deterministic API is stable; support finite horizons, seeded procedural variants, vector rewards, curriculum schedules, and offline replay without requiring browser automation.
+- FR-8.9 **Reward-hacking checks:** hidden tests include adversarial but valid cases; the judge detects empty/silent outputs, duplicated events, inaudible velocity, extreme tempo, metric gaming, and invalid provenance. Automatic aesthetic scores cannot be the sole acceptance gate.
+- FR-8.10 **Untrusted-code boundary:** v1 accepts score artifacts and typed actions, not arbitrary executable submissions. Any future source-code runner must use isolated, resource-limited workers with no secrets, network, host mounts, or shared research processes.
+
 ---
 
 ## 4. Non-Functional Requirements
@@ -110,6 +139,8 @@ The problem with AI music tools is take-it-or-leave-it output. Every generation 
 - **NFR-4 Extensibility:** engines, separators, transcribers, generators all behind stable adapter interfaces; agent tools exposed via MCP.
 - **NFR-5 Durability:** all artifacts are plain files (code, MIDI, MusicXML, WAV, JSON score model) in a user-visible git repo.
 - **NFR-6 Legality:** transcription/separation of copyrighted recordings for personal study only; no distribution features.
+- **NFR-7 Judge reproducibility:** identical level version, seed, initial state, and action trace must produce the same final score, verdict, and metric vector.
+- **NFR-8 Competition security:** hidden tests, credentials, judge internals, and other users' private submissions must not be exposed to client or agent observations.
 
 ---
 
@@ -117,18 +148,18 @@ The problem with AI music tools is take-it-or-leave-it output. Every generation 
 
 ```
 ┌──────────────────────────── UI (local web app) ────────────────────────────┐
-│ Code editor │ Piano roll │ Notation │ Brief builder │ Diff review │ Chat   │
+│ Code editor │ Piano roll │ Notation │ Brief builder │ Diff review │ Arena  │
 └──────┬───────────┬────────────┬───────────┬──────────────┬─────────┬──────┘
        └───────────┴─────┬──────┴───────────┴──────────────┴─────────┘
                    Score Model (single source of truth: layers, sections,
                    events, chords, provenance, locks) — JSON + git history
                          │
-        ┌────────────────┼─────────────────────┐
-   Engine adapters   ML service (Python)   Agent runtime (LLM + MCP tools)
-   ├─ Strudel (JS)   ├─ Demucs             ├─ generation briefs → code/MIDI
-   ├─ Glicol (WASM)  ├─ Basic Pitch/MT3    ├─ deterministic transforms
-   └─ (OSC out)      ├─ beat/key/chords    ├─ theory tutor + critique
-                     └─ symbolic gen models└─ validators & auto-repair
+        ┌────────────────┼─────────────────────┬──────────────────┐
+   Engine adapters   ML service (Python)   Agent runtime       MusicJudge
+   ├─ Strudel (JS)   ├─ Demucs             ├─ LLM/MCP tools    ├─ level packs
+   ├─ Glicol (WASM)  ├─ Basic Pitch/MT3    ├─ typed actions    ├─ hidden tests
+   └─ (OSC out)      ├─ beat/key/chords    └─ RL wrapper       └─ replay/score
+                     └─ symbolic gen models
 ```
 
 Frontend: Tauri (or Electron) wrapping the web UI, or pure browser + Python sidecar. Prior art to reuse: strudel-mcp-server, strudel-llm-docs, StrudelLM, glicol WASM packages, Verovio/OSMD, librosa/madmom, Basic Pitch.
@@ -147,6 +178,8 @@ Frontend: Tauri (or Electron) wrapping the web UI, or pure browser + Python side
 | Agent | MCP SDKs; strudel-mcp-server reference | brief compiler, diff protocol, provenance, validators, transforms |
 | Symbolic generation | Magenta-class / MIDI-LM checkpoints | generator interface + A/B harness |
 | Education content | public-domain theory references | lesson engine, tricks library, critique rubric |
+| Challenge platform | AcWing/Codeforces contest patterns; Turing Complete progression principles | MusicJudge, ComposeQuest level packs, standings, authoring, replay |
+| Agent environment | Gymnasium API conventions | typed music actions, observations, vector rewards, trajectory manifests |
 
 ---
 
@@ -157,6 +190,8 @@ Frontend: Tauri (or Electron) wrapping the web UI, or pure browser + Python side
 - **M2 — Ears (4 wks):** import → Demucs → single-track Basic Pitch transcription → piano roll + notation → MIDI-to-pattern; chord/key/tempo analysis; correction UI.
 - **M3 — Co-arranger + control (5 wks):** brief builder, variant generation, diff acceptance, provenance, locks, refinement operators, parameter re-touch; **both generation paths (LLM codegen + symbolic model) with A/B harness**.
 - **M4 — Teacher (4 wks):** contextual theory explanations, curriculum mode v1, arrangement tricks library, composition critique mode.
+- **M4.5 — ComposeQuest MVP (3 wks):** deterministic MusicJudge, 12 progressive levels, local progress, hints, delayed optimization scores, and exact action-trace replay.
+- **M4.6 — Arena & Agent Benchmark (3–5 wks):** timed contests, separate standings, hidden seeds, agent API, trajectory export, and random/heuristic/LLM baselines. RL training follows only after judge validation.
 - **M5 — Depth (ongoing):** Glicol full parity, multi-instrument transcription (Phase B), performance scoring, notation editing polish.
 - **v2 candidates:** real-time audio-in analysis (live jam listening), DAW project export, more engines.
 
