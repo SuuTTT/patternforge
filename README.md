@@ -51,3 +51,4 @@ Release screenshots will be added under `docs/screenshots/` after supervisor QA.
 - [Roadmap](docs/ROADMAP.md)
 - [PatternForge Arena and ComposeQuest design](docs/education-arena-design.md)
 - [v0.1.0 blog](docs/blog/2026-07-10-patternforge-v0.1.0.md)
+- [RTX 5070 Ti smoke and BabySlakh quality report](docs/blog/2026-07-14-rtx-5070-ti-smoke-and-babyslakh-report.md)
